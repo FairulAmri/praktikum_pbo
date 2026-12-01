@@ -1,3 +1,5 @@
+import 'exceptions.dart';
+
 abstract class Produk{
   final String kode;
   String nama;
@@ -27,8 +29,18 @@ abstract class Produk{
   void tambahStok(int jumlah, [String? catatan]) {
     _stok += jumlah;
     tersedia = _stok > 0;
-    if (catatan != null) print('Catatan restok: $catatan');
+    waktuRestokTerakhir = DateTime.now();
+    if (catatan != null) this.catatan = catatan;
   }
+  void kurangiStok(int jumlah) {
+    if (jumlah > _stok) {
+      throw StokTidakCukupException('Stok $nama tidak cukup (tersedia: $_stok, diminta:  $jumlah)',);
+    }
+    _stok -= jumlah;
+    tersedia = _stok > 0;
+  }
+
+
 
   void aturDiskon({required double persen, String? alasan}) {
     final potongan = harga*persen/100;
@@ -45,7 +57,12 @@ abstract class Produk{
   }
   // Tidak ada isi/body, setiap subclass wajib sedia impelemntasi sendiri
   double hitungPajak();
+
+  String? catatan; // Tidak semua produk bercatatan
+  DateTime? waktuRestokTerakhir; // null sampai produk terrestok
 }
+
+
 
 /*
 class Kotak<T> {
